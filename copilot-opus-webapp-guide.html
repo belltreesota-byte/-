@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Copilot × Claude Opus で作る 業務効率化Webアプリ制作ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A2A5E;
+    --blue:#1B5FD9;
+    --sky:#4C8DF5;
+    --ice:#EAF2FE;
+    --white:#FFFFFF;
+    --ink:#1E2A3A;
+    --muted:#5A6B82;
+    --line:#D7E4F8;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Noto Sans JP",sans-serif;
+    color:var(--ink);
+    background:var(--white);
+    line-height:1.85;
+    font-size:16px;
+  }
+  h1,h2,h3,.display{font-family:"Zen Kaku Gothic New",sans-serif;}
+  .mono{font-family:"IBM Plex Mono",monospace;}
+
+  /* ===== Header ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    max-width:1080px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--navy);font-size:17px;font-family:"Zen Kaku Gothic New",sans-serif;}
+  .logo-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--blue),var(--sky));
+    display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;
+  }
+  nav a{
+    color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;
+    margin-left:22px;transition:color .2s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--blue);}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:4px;}
+
+  /* ===== Hero ===== */
+  .hero{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(76,141,245,.18), transparent 60%),
+      radial-gradient(800px 420px at 0% 110%, rgba(27,95,217,.10), transparent 60%),
+      var(--ice);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:1080px;margin:0 auto;
+    padding:88px 24px 72px;
+    display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:12px;letter-spacing:.14em;font-weight:700;
+    color:var(--blue);
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:6px 14px;border-radius:999px;
+    margin-bottom:20px;
+  }
+  .hero h1{
+    font-size:clamp(30px,4.4vw,46px);
+    font-weight:900;line-height:1.35;color:var(--navy);
+    margin-bottom:18px;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(transparent 62%, rgba(76,141,245,.35) 62%);
+  }
+  .hero p{color:var(--muted);max-width:520px;margin-bottom:28px;}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-block;text-decoration:none;font-weight:700;font-size:15px;
+    padding:13px 26px;border-radius:999px;transition:transform .15s, box-shadow .15s;
+  }
+  .btn-primary{
+    background:var(--blue);color:#fff;
+    box-shadow:0 8px 20px rgba(27,95,217,.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(27,95,217,.34);}
+  .btn-ghost{color:var(--blue);border:1.5px solid var(--blue);background:var(--white);}
+  .btn-ghost:hover{background:var(--ice);}
+
+  /* Hero chat card (signature) */
+  .chat-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:0 24px 60px rgba(10,42,94,.12);
+    overflow:hidden;
+    animation:rise .8s ease both .2s;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+  .chat-head{
+    display:flex;align-items:center;gap:8px;
+    padding:12px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#F7FAFF,#FFFFFF);
+    font-size:12.5px;color:var(--muted);font-weight:500;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;}
+  .chat-body{padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;}
+  .bubble{max-width:88%;padding:11px 14px;border-radius:12px;line-height:1.7;}
+  .bubble.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+  .bubble.ai{align-self:flex-start;background:var(--ice);color:var(--ink);border-bottom-left-radius:4px;}
+  .bubble .tag{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.75;margin-bottom:4px;}
+
+  /* ===== Sections ===== */
+  section{padding:84px 24px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+  .section-head{max-width:640px;margin-bottom:52px;}
+  .section-head .eyebrow{background:var(--ice);}
+  .section-head h2{font-size:clamp(24px,3vw,32px);font-weight:900;color:var(--navy);margin-bottom:12px;line-height:1.4;}
+  .section-head p{color:var(--muted);}
+
+  /* Process rail */
+  .process{background:var(--white);}
+  .steps{position:relative;display:flex;flex-direction:column;gap:0;}
+  .step{
+    position:relative;
+    display:grid;grid-template-columns:72px 1fr;gap:24px;
+    padding:0 0 44px 0;
+  }
+  .step:last-child{padding-bottom:0;}
+  .step-num{
+    position:relative;z-index:1;
+    width:56px;height:56px;border-radius:50%;
+    background:var(--white);
+    border:2px solid var(--blue);
+    color:var(--blue);
+    display:grid;place-items:center;
+    font-family:"Zen Kaku Gothic New",sans-serif;
+    font-weight:900;font-size:19px;
+  }
+  .step::before{
+    content:"";position:absolute;left:27px;top:56px;bottom:-8px;width:2px;
+    background:linear-gradient(var(--line),var(--line));
+  }
+  .step:last-child::before{display:none;}
+  .step-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    box-shadow:0 6px 18px rgba(10,42,94,.05);
+    transition:box-shadow .2s, transform .2s, border-color .2s;
+  }
+  .step-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,42,94,.10);border-color:var(--sky);}
+  .step-card h3{font-size:18.5px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .step-card .role{
+    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+    color:var(--blue);background:var(--ice);
+    padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  .step-card p{font-size:14.5px;color:var(--muted);}
+  .step-card .prompt{
+    margin-top:14px;
+    background:#F4F8FF;
+    border-left:3px solid var(--sky);
+    border-radius:0 8px 8px 0;
+    padding:12px 14px;
+    font-size:13px;color:var(--ink);
+  }
+  .step-card .prompt .mono{font-size:11px;color:var(--blue);display:block;margin-bottom:4px;letter-spacing:.08em;font-weight:500;}
+
+  /* ===== Tips ===== */
+  .tips{background:linear-gradient(180deg,var(--ice) 0%,#F6FAFF 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .tip{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 24px;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .tip:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(10,42,94,.10);}
+  .tip-icon{
+    width:44px;height:44px;border-radius:11px;
+    background:linear-gradient(135deg,var(--blue),var(--sky));
+    display:grid;place-items:center;font-size:20px;color:#fff;
+    margin-bottom:16px;
+  }
+  .tip h3{font-size:16.5px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .tip p{font-size:14px;color:var(--muted);}
+
+  /* ===== Use cases ===== */
+  .cases-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;}
+  .case{
+    display:flex;gap:18px;align-items:flex-start;
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 26px;
+  }
+  .case-badge{
+    flex-shrink:0;width:46px;height:46px;border-radius:50%;
+    background:var(--ice);display:grid;place-items:center;font-size:20px;
+  }
+  .case h3{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .case p{font-size:14px;color:var(--muted);}
+
+  /* ===== CTA ===== */
+  .cta{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 70%,var(--sky) 100%);
+    color:#fff;text-align:center;
+  }
+  .cta h2{font-size:clamp(24px,3vw,32px);font-weight:900;margin-bottom:14px;}
+  .cta p{opacity:.88;max-width:560px;margin:0 auto 30px;}
+  .cta .btn-white{background:#fff;color:var(--blue);}
+  .cta .btn-white:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.22);}
+
+  footer{
+    background:var(--white);
+    padding:28px 24px;text-align:center;
+    font-size:13px;color:var(--muted);
+    border-top:1px solid var(--line);
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+    html{scroll-behavior:auto;}
+  }
+  @media (max-width:860px){
+    .hero-inner{grid-template-columns:1fr;padding:64px 24px 56px;}
+    .tips-grid{grid-template-columns:1fr 1fr;}
+    .cases-grid{grid-template-columns:1fr;}
+    nav{display:none;}
+  }
+  @media (max-width:560px){
+    .tips-grid{grid-template-columns:1fr;}
+    .step{grid-template-columns:56px 1fr;gap:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="logo-mark">C</span>Copilot × Opus 活用ガイド</div>
+    <nav>
+      <a href="#process">制作プロセス</a>
+      <a href="#tips">Tips</a>
+      <a href="#cases">活用例</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">BUSINESS EFFICIENCY GUIDE</span>
+      <h1>Microsoft Copilot × Opus で、<br><span class="accent">業務効率化Webアプリ</span>を<br>自分の手でつくる。</h1>
+      <p>コードが書けなくても大丈夫。Microsoft 365 Copilot(Cowork)ではAIモデルを切り替えられるようになり、高性能モデル「Claude Opus」を選んで日本語で依頼するだけで、日々の業務を効率化するHTMLアプリを作成できます。このページでは、その制作プロセスと成功のコツをまとめました。</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="#process">プロセスを見る</a>
+        <a class="btn btn-ghost" href="#tips">Tipsを見る</a>
+      </div>
+    </div>
+
+    <div class="chat-card" aria-label="Microsoft Copilot Coworkでの依頼イメージ">
+      <div class="chat-head">
+        <span class="dot" style="background:#FF5F57"></span>
+        <span class="dot" style="background:#FEBC2E"></span>
+        <span class="dot" style="background:#28C840"></span>
+        &nbsp;Microsoft Copilot (Cowork) — モデル: Claude Opus ▾
+      </div>
+      <div class="chat-body">
+        <div class="bubble user">
+          <span class="tag">あなた</span>
+          日報を入力すると自動で週報にまとめてくれるWebアプリをHTMLで作って。配色はブルーとホワイトで。
+        </div>
+        <div class="bubble ai">
+          <span class="tag">COPILOT (CLAUDE OPUS)</span>
+          承知しました。日報入力フォーム・一覧表示・週報自動生成の3機能を持つHTMLアプリを作成します。まずは画面構成をご確認ください…
+        </div>
+        <div class="bubble user">
+          <span class="tag">あなた</span>
+          いいね!CSVで書き出せる機能も追加して。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Process ===== -->
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">PROCESS</span>
+      <h2>Webアプリ制作の6ステップ</h2>
+      <p>Microsoft Copilot(Cowork)で Opus を使って業務効率化アプリを作るときの基本の流れです。順番どおりに進めれば、初めてでも完成までたどり着けます。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-card">
+          <span class="role">課題の整理</span>
+          <h3>効率化したい業務を言語化する</h3>
+          <p>「何に時間がかかっているか」「誰が使うか」「完成したら何ができれば成功か」を書き出します。Excel転記、日報作成、進捗管理など、繰り返し作業ほどアプリ化の効果が大きくなります。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-card">
+          <span class="role">モデルの選択</span>
+          <h3>Copilot(Cowork)を開き、モデルで「Claude Opus」を選ぶ</h3>
+          <p>Microsoft 365 Copilot を開き、Cowork のチャット入力欄付近にあるモデルセレクター(初期状態は「Auto/自動」)から「Claude Opus」を選択します。表示されない場合は、有償の Microsoft 365 Copilot ライセンスの有無や、管理者による Anthropic モデルの有効化設定を社内のIT担当に確認しましょう。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-card">
+          <span class="role">依頼(プロンプト)</span>
+          <h3>Copilot に日本語で作りたいものを伝える</h3>
+          <p>目的・機能・デザインの3点セットで依頼するのがコツ。Opus は文脈理解や長文の読解に優れているため、業務の背景まで書くと精度が上がります。</p>
+          <div class="prompt">
+            <span class="mono">PROMPT EXAMPLE</span>
+            「営業チームの案件進捗を管理するWebアプリをHTMLで作成してください。案件名・担当者・ステータス・期限を登録でき、期限が近い案件は目立つように。配色はブルーとホワイトで、1つのHTMLファイルにまとめてください。」
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-card">
+          <span class="role">生成と確認</span>
+          <h3>生成されたHTMLをプレビューで確認する</h3>
+          <p>Copilot がHTML・CSS・JavaScriptを1ファイルにまとめて生成します。プレビューやブラウザで実際に触ってみて、ボタンの動きや表示崩れがないかをチェックしましょう。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-card">
+          <span class="role">改善の指示</span>
+          <h3>対話しながら修正・機能追加する</h3>
+          <p>「ボタンをもっと大きく」「CSV書き出しを追加」「スマホでも見やすく」など、気づいた点をそのまま伝えれば反映されます。1回で完璧を目指さず、小さく直していくのが最短ルートです。</p>
+          <div class="prompt">
+            <span class="mono">PROMPT EXAMPLE</span>
+            「完了した案件はグレー表示にして、一覧の一番下に移動してください。あと、ステータス別の件数がひと目で分かるサマリーを上部に追加して。」
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-card">
+          <span class="role">共有・運用</span>
+          <h3>ファイルを保存してチームに展開する</h3>
+          <p>完成したHTMLファイルをダウンロードすれば、ブラウザで開くだけで誰でも使えます。SharePoint や社内の共有フォルダに置いて、チーム全体の効率化につなげましょう。使いながら出た要望は、再度 Copilot に依頼して育てていきます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tips ===== -->
+<section class="tips" id="tips">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">TIPS</span>
+      <h2>うまく作るための6つのコツ</h2>
+      <p>Opus の力を最大限引き出し、手戻りを減らすための実践的なポイントです。</p>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip">
+        <div class="tip-icon">🎯</div>
+        <h3>目的から伝える</h3>
+        <p>「〜という業務を効率化したい」と背景から書くと、機能の提案までAIが考えてくれます。手段より目的が先です。</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">📄</div>
+        <h3>1ファイル指定で簡単共有</h3>
+        <p>「HTML・CSS・JSを1つのファイルに」と指定すると、ダブルクリックで動く配布しやすいアプリになります。</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🎨</div>
+        <h3>デザインは具体的に</h3>
+        <p>「ブルーとホワイト基調」「信頼感のある雰囲気」など、色とトーンを言葉にすると仕上がりのブレが減ります。</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔁</div>
+        <h3>小さく作って育てる</h3>
+        <p>最初は最小限の機能で作り、動くものを見ながら追加していく方が、大きな依頼を1回でするより速く確実です。</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔀</div>
+        <h3>モデルを使い分ける</h3>
+        <p>普段の質問は「Auto」でOK。アプリ作成のような複雑で多段階のタスクでは「Claude Opus」を選ぶと、深い推論力を活かせます。同じ依頼でモデルを比較するのも有効です。</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔒</div>
+        <h3>機密情報に配慮する</h3>
+        <p>顧客名や個人情報はダミーデータに置き換えて依頼するなど、社内のセキュリティルールとIT部門の方針に沿って使いましょう。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Use cases ===== -->
+<section id="cases">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">USE CASES</span>
+      <h2>業務効率化アプリの活用例</h2>
+      <p>実際に Microsoft Copilot × Opus で作れる、現場で役立つWebアプリの例です。どれも「HTMLで作って」と依頼するだけで始められます。</p>
+    </div>
+
+    <div class="cases-grid">
+      <div class="case">
+        <div class="case-badge">📋</div>
+        <div>
+          <h3>タスク・進捗管理ボード</h3>
+          <p>チームのタスクをステータス別に管理。期限アラートやサマリー表示で会議の準備時間を短縮します。</p>
+        </div>
+      </div>
+      <div class="case">
+        <div class="case-badge">🧾</div>
+        <div>
+          <h3>日報・週報ジェネレーター</h3>
+          <p>箇条書きで入力するだけで、定型フォーマットの報告書に自動整形。報告業務の時間を大幅に削減します。</p>
+        </div>
+      </div>
+      <div class="case">
+        <div class="case-badge">🧮</div>
+        <div>
+          <h3>見積・工数計算ツール</h3>
+          <p>単価や数量を入れると自動計算。属人化しがちな計算ロジックをアプリに落とし込み、ミスを防ぎます。</p>
+        </div>
+      </div>
+      <div class="case">
+        <div class="case-badge">📊</div>
+        <div>
+          <h3>簡易ダッシュボード</h3>
+          <p>CSVを貼り付けるとグラフ化して表示。定例会向けの集計・可視化作業をワンクリックにします。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+  <div class="wrap">
+    <h2>まずは1つ、作ってみましょう</h2>
+    <p>いちばん時間を取られている繰り返し作業を思い浮かべて、Microsoft Copilot のモデルを Opus に切り替え、日本語でそのまま伝えるだけ。最初の1本が、チームの働き方を変えるきっかけになります。</p>
+    <a class="btn btn-white" href="#process">プロセスをもう一度見る</a>
+  </div>
+</section>
+
+<footer>
+  Microsoft Copilot × Claude Opus 業務効率化Webアプリ制作ガイド — Blue &amp; White Edition
+</footer>
+
+</body>
+</html>
