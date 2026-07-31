@@ -25,6 +25,8 @@
   function initTheme() {
     var saved = null;
     try { saved = global.localStorage.getItem(THEME_KEY); } catch (e) { /* noop */ }
+    // 本人の過去の選択 → 埋め込み先が指定したテーマ → OS の設定、の順に採用する
+    if (!saved) saved = doc.documentElement.getAttribute('data-theme');
     if (!saved) {
       saved = global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
