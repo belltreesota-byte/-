@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIRTUAL C-SUITE ｜ バーチャル・コンサルティング・カンパニー</title>
+<meta name="description" content="社長ひとりの副業を、役員・部長・課長・マネージャーが支える組織にする。SNS運営とライティングの実績を記録し、売上構造を診断し、次の一手を役員会議で決めるバーチャル経営支援アプリ。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-palette="#2a78d6,#eb6834,#1baf7a">
+
+<!-- ===== Header ===== -->
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">VC</span>
+    <span class="brand-text">
+      <strong id="brandName">VIRTUAL C-SUITE</strong>
+      <small id="brandCeo">社長室</small>
+    </span>
+  </div>
+
+  <div class="header-tools">
+    <label class="field-inline">
+      <span class="field-inline-label">対象月</span>
+      <input type="month" id="globalMonth" aria-label="分析対象月">
+    </label>
+    <button type="button" class="btn btn-ghost" id="themeToggle" aria-label="表示テーマを切り替え">
+      <span data-theme-icon>🌙</span>
+    </button>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <!-- ===== Sidebar ===== -->
+  <nav class="app-nav" aria-label="メインナビゲーション">
+    <ul id="navList">
+      <li><button type="button" class="nav-item is-active" data-view="dashboard"><span class="nav-ico">📊</span>経営ダッシュボード</button></li>
+      <li><button type="button" class="nav-item" data-view="org"><span class="nav-ico">🏢</span>組織図・役員名鑑</button></li>
+      <li><button type="button" class="nav-item" data-view="writing"><span class="nav-ico">✍️</span>ライティング事業部</button></li>
+      <li><button type="button" class="nav-item" data-view="sns"><span class="nav-ico">📱</span>SNS事業部</button></li>
+      <li><button type="button" class="nav-item" data-view="diagnosis"><span class="nav-ico">🔍</span>経営診断</button></li>
+      <li><button type="button" class="nav-item" data-view="boardroom"><span class="nav-ico">🧑‍⚖️</span>役員会議</button></li>
+      <li><button type="button" class="nav-item" data-view="actions"><span class="nav-ico">✅</span>アクションプラン</button></li>
+      <li><button type="button" class="nav-item" data-view="settings"><span class="nav-ico">⚙️</span>設定・データ</button></li>
+    </ul>
+    <p class="nav-foot">データはこのブラウザ内<br>(localStorage) にのみ保存されます。</p>
+  </nav>
+
+  <!-- ===== Main ===== -->
+  <main class="app-main" id="appMain">
+    <section class="view" id="view-dashboard" data-view="dashboard"></section>
+    <section class="view" id="view-org" data-view="org" hidden></section>
+    <section class="view" id="view-writing" data-view="writing" hidden></section>
+    <section class="view" id="view-sns" data-view="sns" hidden></section>
+    <section class="view" id="view-diagnosis" data-view="diagnosis" hidden></section>
+    <section class="view" id="view-boardroom" data-view="boardroom" hidden></section>
+    <section class="view" id="view-actions" data-view="actions" hidden></section>
+    <section class="view" id="view-settings" data-view="settings" hidden></section>
+  </main>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">タイトル</h2>
+      <button type="button" class="btn btn-ghost" id="modalClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/js/org.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/analytics.js"></script>
+<script src="assets/js/boardroom.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
